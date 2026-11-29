@@ -18,7 +18,7 @@ function hostnameOf(url: string): string {
 
 /**
  * Antes de salir hacia una tienda se muestra a dónde va la persona y que BlackFridaySV no vende.
- * Nunca redirige sola: solo se sale con un toque explícito (Google marca como engañosas
+ * Nunca redirige sola ni cambia esta pestaña: solo se abre la tienda en otra pestaña con un toque explícito (Google marca como engañosas
  * las páginas que llevan a otro sitio con cuentas regresivas).
  */
 export function RedirectTransitionModal({ deal, targetUrl, onClose }: RedirectTransitionModalProps) {
@@ -26,12 +26,6 @@ export function RedirectTransitionModal({ deal, targetUrl, onClose }: RedirectTr
 
   const store = storeLabel(deal.store);
   const host = hostnameOf(targetUrl);
-
-  const proceed = () => {
-    const opened = window.open(targetUrl, '_blank', 'noopener,noreferrer');
-    if (!opened) window.location.assign(targetUrl);
-    onClose();
-  };
 
   return (
     <Dialog onClose={onClose} labelledBy="redirect-modal-title" className="redirect-modal-shell">
@@ -73,10 +67,19 @@ export function RedirectTransitionModal({ deal, targetUrl, onClose }: RedirectTr
             <button type="button" className="btn btn-secondary redirect-cancel-btn" onClick={onClose}>
               Quedarme aquí
             </button>
-            <button type="button" className="btn btn-primary redirect-instant-btn" onClick={proceed} autoFocus>
+            {/* Enlace normal: con noopener, window.open devuelve null aunque abra la pestaña,
+                y el «respaldo» llevaba también esta pestaña a la tienda. */}
+            <a
+              href={targetUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-primary redirect-instant-btn"
+              onClick={onClose}
+              autoFocus
+            >
               Abrir {host}
               <ArrowUpRight aria-hidden="true" />
-            </button>
+            </a>
           </div>
         </div>
       </div>
