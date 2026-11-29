@@ -118,3 +118,9 @@ Antes de que un agente proponga un cambio o haga commit, debe verificar:
 - [ ] Los nuevos campos o endpoints mantienen la contingencia offline/snapshot.
 - [ ] Los selectores y APIs de scraping tienen manejo de errores con fallback graceful (nunca tirar el proceso entero por un 503 transitorio).
 - [ ] Todo mensaje de commit sigue el estándar de Conventional Commits (`feat:`, `fix:`, `chore:`, `refactor:`).
+
+## Aviso de independencia y salida a tiendas — decisión del usuario, 2026-11-28
+
+Google marcó dannieldev.com como «páginas engañosas». Desde entonces:
+- El aviso fijo «BlackFridaySV no es una tienda…» va arriba en toda la página, y cada producto dice qué tienda publica el precio y que se compra en su sitio oficial. No quitarlos.
+- La salida a una tienda nunca redirige sola (sin cuentas regresivas ni «no volver a mostrar»): muestra la dirección exacta que se abrirá y solo sale con un toque (`RedirectTransitionModal.tsx`).
