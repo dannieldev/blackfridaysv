@@ -92,6 +92,21 @@ test('category minimum price boundaries and extreme glitches are enforced', () =
   assert.equal(isExcludedFromCatalog({
     title: 'Zapatillas Deportivas Nike Air Max para Hombre', currentPrice: 89, category: 'moda_calzado',
   }), false);
+  assert.equal(isExcludedFromCatalog({
+    title: 'Carolina Herrera Good Girl Eau de Parfum 80ml', currentPrice: 137.5, category: 'perfumes',
+  }), false);
+  assert.equal(isExcludedFromCatalog({
+    title: 'Nautica Blue Eau De Toilette 100ml', currentPrice: 19.99, category: 'perfumes',
+  }), false);
+  assert.equal(isExcludedFromCatalog({
+    title: 'Mini Perfume Cuore Red', currentPrice: 4.25, category: 'perfumes',
+  }), true);
+  assert.equal(isExcludedFromCatalog({
+    title: 'Adidas Hair & Body Mist Get Comfy Vibes 236ml', currentPrice: 22, category: 'perfumes',
+  }), true);
+  assert.equal(isExcludedFromCatalog({
+    title: 'Crema corporal suave 200ml', currentPrice: 24, category: 'perfumes',
+  }), true);
 });
 
 test('failed refreshes cannot retain excluded medicine or accept it as a new product', () => {

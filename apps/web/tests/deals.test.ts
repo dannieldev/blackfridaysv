@@ -137,8 +137,9 @@ test('unavailable catalog falls back to labeled examples without purchase links 
   mock.method(globalThis, 'fetch', async () => { throw new Error('offline'); });
   const catalog = await loadCatalog();
   assert.equal(catalog.source, 'demo');
-  assert.equal(catalog.deals.length, 6);
+  assert.equal(catalog.deals.length, 7);
   assert.ok(catalog.deals.some(d => d.category === 'moda_calzado'));
+  assert.ok(catalog.deals.some(d => d.category === 'perfumes'));
   assert.ok(catalog.deals.some(d => d.category === 'smartphones'));
   assert.ok(catalog.deals.some(d => d.category === 'gaming'));
   for (const deal of catalog.deals) {

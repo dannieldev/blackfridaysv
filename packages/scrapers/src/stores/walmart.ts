@@ -6,6 +6,7 @@ export const walmartScraper = new VtexStoreAdapter({
   baseUrl: 'https://www.walmart.com.sv',
   categoriesToSearch: [
     { category: 'moda_calzado', terms: ['camiseta hombre', 'blusa mujer', 'pantalon', 'zapatos', 'tenis'] },
+    { category: 'perfumes', categoryPaths: ['12/98/472'], pages: 2 },
     {
       category: 'tv_audio',
       terms: ['pantalla', 'smart tv', 'soundbar'],

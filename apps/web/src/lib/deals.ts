@@ -107,7 +107,7 @@ function cleanText(value: string): string {
 }
 
 function modelKey(deal: DealItem): string | null {
-  if (deal.category === 'moda_calzado') return null;
+  if (deal.category === 'moda_calzado' || deal.category === 'perfumes') return null;
   const brand = deal.brand.trim().toUpperCase();
   let model = deal.modelCode.trim().replace(/\s+/g, '-').toUpperCase();
   if (!brand || ['GENÉRICO', 'GENERICO', 'N/A', 'UNKNOWN', 'SIN MARCA'].includes(brand)
@@ -177,6 +177,7 @@ function demoDeals(): DealItem[] {
     { id: 'demo-fridge', title: 'Ejemplo de catálogo · Refrigeradora Inverter', category: 'linea_blanca', currentPrice: 449 },
     { id: 'demo-gaming', title: 'Ejemplo de catálogo · Consola de Videojuegos 512GB', category: 'gaming', currentPrice: 389 },
     { id: 'demo-shoes', title: 'Ejemplo de catálogo · Calzado deportivo para correr', category: 'moda_calzado', currentPrice: 79 },
+    { id: 'demo-perfume', title: 'Ejemplo de catálogo · Eau de Parfum 100ml', category: 'perfumes', currentPrice: 89 },
   ].map(item => ({
     ...item,
     store: 'Demostración',

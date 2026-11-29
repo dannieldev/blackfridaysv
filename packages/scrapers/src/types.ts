@@ -5,7 +5,8 @@ export type ProductCategory =
   | 'linea_blanca' 
   | 'gaming'
   | 'fotografia'
-  | 'moda_calzado';
+  | 'moda_calzado'
+  | 'perfumes';
 
 export interface ScrapedProduct {
   storeId: string;

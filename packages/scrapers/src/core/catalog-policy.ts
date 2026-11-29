@@ -17,6 +17,7 @@ export const BLACK_FRIDAY_CATEGORY_MIN_PRICES: Record<string, number> = {
   linea_blanca: 30,
   gaming: 35,
   moda_calzado: 25,
+  perfumes: 19,
   fotografia: 65,
 };
 
@@ -87,6 +88,11 @@ export function isExcludedFromCatalog(entry: CatalogEntry): boolean {
   if (cat === 'smartphones' && /\b(case|funda|cover|protector|billetera con magsafe|power bank|cargador|correa para)\b/.test(text)) return true;
   if (cat === 'computacion' && /\b(mochila|bolso|funda|bolson|maletin|safecase|stylus para ipad)\b/.test(text)) return true;
   if (cat === 'gaming' && /\b(bolso|estuche|funda|protector|cargador de pared|cargador individual|base de carga|estacion de recarga)\b/.test(text)) return true;
+  if (cat === 'perfumes') {
+    if (/\b(mini perfume|body mist|splash corporal|bruma corporal|body spray|ambientador|difusor|vela aromatica|desmaquillante|protector solar|esmalte|after ?shave|balsamo)\b/.test(text)) return true;
+    if (/\b(crema corporal|locion corporal|gel de ducha|jabon|aceite corporal|body lotion)\b/.test(text)
+      && !/\b(eau de parfum|eau de toilette|parfum|cologne|perfume|fragancia|edt|edp|set|estuche|cofre|duo)\b/.test(text)) return true;
+  }
 
   // 10. Juguetes infantiles de plástico o bloques armables en categorías tech/gaming
   if (/\b(juguete|fisher[- ]price|spark create imagine|peluche|figuras? super mario|figuras? nintendo|figura de accion mario|mini auto|vehiculo nintendo|lego creator|lego )\b/.test(text)) return true;

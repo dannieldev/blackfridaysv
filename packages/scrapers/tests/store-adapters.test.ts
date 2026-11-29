@@ -59,6 +59,54 @@ test('technology retains existing product IDs and invalid prices do not become o
   assert.equal(parseVtexProducts([source], config, 'moda_calzado').length, 0);
 });
 
+test('perfumes lock to an individual bottle SKU, append ml when absent, and reject cheap minis or non-fragrance categories', () => {
+  const perfumeSource = {
+    productId: '501',
+    productName: 'Tommy Girl Eau de Toilette',
+    brand: 'Tommy Hilfiger',
+    categories: ['/Belleza e higiene/Fragancias/'],
+    link: '/tommy-girl-edt/p',
+    items: [
+      {
+        itemId: '9001',
+        variations: ['Contenido ml'],
+        'Contenido ml': ['100ml'],
+        images: [{ imageUrl: 'https://example.com/100ml.jpg' }],
+        sellers: [{ sellerId: '1', commertialOffer: { Price: 79, ListPrice: 95, AvailableQuantity: 10 } }],
+      },
+      {
+        itemId: '9002',
+        variations: ['Contenido ml'],
+        'Contenido ml': ['10ml'],
+        images: [{ imageUrl: 'https://example.com/10ml.jpg' }],
+        sellers: [{ sellerId: '1', commertialOffer: { Price: 12, ListPrice: 15, AvailableQuantity: 20 } }],
+      },
+      {
+        itemId: '9003',
+        variations: ['Contenido ml'],
+        'Contenido ml': ['30ml'],
+        images: [{ imageUrl: 'https://example.com/30ml.jpg' }],
+        sellers: [{ sellerId: '1', commertialOffer: { Price: 35, ListPrice: 40, AvailableQuantity: 5 } }],
+      },
+    ],
+  };
+  const [selected] = parseVtexProducts([perfumeSource], { storeId: 'siman', baseUrl: 'https://sv.siman.com' }, 'perfumes');
+  assert.equal(selected.storeSku, '501.9003.1');
+  assert.equal(selected.offerPrice, 35);
+  assert.equal(selected.title, 'Tommy Girl Eau de Toilette · 30ml');
+  assert.equal(selected.brand, 'Tommy Hilfiger');
+  assert.equal(selected.modelCode, null);
+  assert.equal(new URL(selected.productUrl).searchParams.get('skuId'), '9003');
+
+  // If title already includes 100ml, do not duplicate it
+  const alreadyMl = { ...perfumeSource, productName: 'Nautica Pure Blue EDT 100ml', items: [perfumeSource.items[0]] };
+  const [deduped] = parseVtexProducts([alreadyMl], { storeId: 'siman', baseUrl: 'https://sv.siman.com' }, 'perfumes');
+  assert.equal(deduped.title, 'Nautica Pure Blue EDT 100ml');
+
+  // Non-fragrance categories (e.g. floreros) are excluded
+  assert.equal(parseVtexProducts([{ ...perfumeSource, categories: ['/Hogar/Decoracion/'] }], { storeId: 'siman', baseUrl: 'https://sv.siman.com' }, 'perfumes').length, 0);
+});
+
 test('RadioShack listing uses the real lazy image and decodes text and URL entities', () => {
   const adapter = new MagentoStoreAdapter({ storeId: 'radioshack', storeName: 'RadioShack', baseUrl: 'https://www.radioshackla.com/elsalvador', categoriesToSearch: [] });
   const [product] = adapter.parseListing(`<li class="item product product-item" data-product-sku="43929">

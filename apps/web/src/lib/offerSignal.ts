@@ -19,7 +19,7 @@ export function offerSignal(deal: DealItem, now = Date.now()): OfferSignal {
   if (freshness(deal, now) !== 'recent') return result('unknown', 'Necesitamos una captura de las últimas 24 horas para evaluar este precio.');
   if (deal.inStock === false) return result('unknown', 'La fuente lo reporta agotado. Confirma disponibilidad antes de decidir.');
 
-  const cheaper = deal.category !== 'moda_calzado' ? comparableOffers(deal).find(offer => !offer.isCurrent
+  const cheaper = deal.category !== 'moda_calzado' && deal.category !== 'perfumes' ? comparableOffers(deal).find(offer => !offer.isCurrent
     && offer.inStock === true && freshness(offer, now) === 'recent'
     && Math.round(offer.price * 100) * 10 <= Math.round(deal.currentPrice * 100) * 9) : undefined;
   if (cheaper) return result('wait', `El mismo modelo aparece a ${money(cheaper.price)} en ${storeLabel(cheaper.store)}, al menos 10% menos. Revisa variante y envío.`);

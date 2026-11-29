@@ -22,6 +22,7 @@ import {
   Search,
   SlidersHorizontal,
   Smartphone,
+  Sparkles,
   Store,
   Tag,
   Tv,
@@ -73,6 +74,7 @@ const CATEGORIES = [
   { id: "linea_blanca", label: "Electrodomésticos", icon: Refrigerator },
   { id: "gaming", label: "Videojuegos", icon: Gamepad2 },
   { id: "moda_calzado", label: "Moda y calzado", icon: Shirt },
+  { id: "perfumes", label: "Perfumes", icon: Sparkles },
   { id: "fotografia", label: "Fotografía", icon: Camera },
 ];
 const STORES = ["Siman", "Walmart", "La Curacao", "Prado", "Omnisport", "RadioShack", "RAF", "Prisma Moda", "Tropigas", "Office Depot", "Aeon", "EPA"];
@@ -1580,6 +1582,8 @@ export default function App() {
                     <Radar aria-hidden="true" />
                   ) : category === "moda_calzado" ? (
                     <Shirt aria-hidden="true" />
+                  ) : category === "perfumes" ? (
+                    <Sparkles aria-hidden="true" />
                   ) : (
                     <Search aria-hidden="true" />
                   )}
@@ -1766,6 +1770,42 @@ export default function App() {
                           }
                         >
                           Ver toda la sección de Moda y Calzado
+                        </button>
+                        <button className="btn btn-secondary" onClick={reset}>
+                          Ver todo el catálogo general
+                        </button>
+                      </div>
+                    </>
+                  ) : category === "perfumes" && categoryDeals.length === 0 ? (
+                    <>
+                      <h3>Sección de Perfumes en actualización</h3>
+                      <p>
+                        No hay precios de perfumes disponibles en esta copia del catálogo. Las fuentes configuradas son Siman, Prisma Moda y Walmart.
+                      </p>
+                      <button className="btn btn-primary" onClick={reset}>
+                        Explorar otras categorías
+                      </button>
+                    </>
+                  ) : category === "perfumes" && search.trim() === "" && activeCount > 0 ? (
+                    <>
+                      <h3>No encontramos perfumes con estos filtros</h3>
+                      <p>
+                        Consulta perfumes de Siman, Prisma Moda y Walmart. Prueba ampliar el presupuesto o quitar tiendas para ver más opciones.
+                      </p>
+                      <div className="empty-state-actions">
+                        <button
+                          className="btn btn-primary"
+                          onClick={() =>
+                            change(() => {
+                              setBudget("all");
+                              setStores([]);
+                              setSearch("");
+                              setAvailableOnly(false);
+                              setSignalFilter('all');
+                            })
+                          }
+                        >
+                          Ver toda la sección de Perfumes
                         </button>
                         <button className="btn btn-secondary" onClick={reset}>
                           Ver todo el catálogo general

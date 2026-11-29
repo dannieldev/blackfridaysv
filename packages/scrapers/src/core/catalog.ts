@@ -99,7 +99,7 @@ export function mergeCatalog(
     const cleanedTitle = cleanTitle(item.title);
     const existingModel = item.modelCode && item.modelCode !== 'N/A' ? item.modelCode.trim().replace(/\s+/g, '-') : null;
     const inferredModel =
-      item.category === 'moda_calzado'
+      item.category === 'moda_calzado' || item.category === 'perfumes'
         ? null
         : existingModel ?? extractModelCode(cleanedTitle, item.brand, item.imageUrl);
     // Copy only supported fields: legacy scores and estimated baselines are not evidence.

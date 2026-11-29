@@ -28,6 +28,7 @@ const CATEGORY_ITEMS = [
   { id: "linea_blanca", label: "Electrodomésticos" },
   { id: "gaming", label: "Videojuegos" },
   { id: "moda_calzado", label: "Moda y calzado" },
+  { id: "perfumes", label: "Perfumes" },
   { id: "fotografia", label: "Fotografía" },
 ];
 

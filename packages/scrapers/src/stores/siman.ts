@@ -6,6 +6,7 @@ export const simanScraper = new VtexStoreAdapter({
   baseUrl: 'https://sv.siman.com',
   categoriesToSearch: [
     { category: 'moda_calzado', categoryPaths: ['3/603', '3/604', '3/63', '3/605', '3/606', '3/62'] },
+    { category: 'perfumes', categoryPaths: ['1/73'], pages: 4 },
     {
       category: 'tv_audio',
       terms: ['smart tv', 'pantalla lg', 'pantalla samsung', 'soundbar'],
