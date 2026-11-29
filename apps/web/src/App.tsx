@@ -318,6 +318,7 @@ export function DealCard({
           </>
         )}
         <PriceEvidence deal={deal} mode={mode} />
+        <p className="card-disclaimer">Precio publicado por {storeLabel(deal.store)}. Se compra en su sitio oficial, no aquí.</p>
         <button className="card-action" onClick={onOpen}>
           {mode === "simple" ? "Ver oferta" : "Ver precio y detalles"}
           <ArrowUpRight aria-hidden="true" />
@@ -557,14 +558,7 @@ export default function App() {
   };
   const openStoreUrl = (deal: DealItem, url: string) => {
     trackDealClick(deal.store, deal.title, deal.currentPrice, url);
-    try {
-      if (sessionStorage.getItem("bfsv_skip_redirect_screen") === "true") {
-        const win = window.open(url, "_blank", "noopener,noreferrer");
-        if (win) return;
-      }
-    } catch {
-      /* ignore */
-    }
+    // Siempre se confirma antes de salir hacia la tienda (ver RedirectTransitionModal).
     setRedirectDeal({ deal, url });
   };
   const openLegal = (type: Exclude<LegalModalType, null>) => {
@@ -965,6 +959,10 @@ export default function App() {
             </button>
           </div>
         </header>
+        <p className="independence-notice page-width" role="note">
+          <strong>BlackFridaySV no es una tienda.</strong> No vendemos, no cobramos y nunca te pediremos datos de
+          pago. Comparamos los precios que cada tienda publica; compra solo en el sitio oficial de cada una.
+        </p>
         <section className={`hero page-width ${viewMode === "simple" ? "hero-simple" : ""}`} aria-labelledby="hero-title">
           <div className="hero-copy">
             <h1 id="hero-title">
@@ -2258,7 +2256,7 @@ export default function App() {
                   openStoreUrl(selectedDeal, selectedDeal.productUrl);
                 }}
               >
-                Ver en la tienda
+                Ir al sitio oficial de {storeLabel(selectedDeal.store)}
                 <ArrowUpRight aria-hidden="true" />
               </a>
             )}

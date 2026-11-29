@@ -1,6 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
 import { Dialog } from './Dialog';
-import { ShieldCheck, ArrowUpRight, X, AlertCircle } from 'lucide-react';
+import { ShieldCheck, ArrowUpRight, X } from 'lucide-react';
 import { storeLabel, money, type DealItem } from '../lib/deals';
 
 interface RedirectTransitionModalProps {
@@ -9,125 +8,50 @@ interface RedirectTransitionModalProps {
   onClose: () => void;
 }
 
-export const REDIRECT_STORAGE_KEY = 'bfsv_skip_redirect_screen';
+function hostnameOf(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '');
+  } catch {
+    return url;
+  }
+}
 
-export function RedirectTransitionModal({
-  deal,
-  targetUrl,
-  onClose,
-}: RedirectTransitionModalProps) {
-  const [progress, setProgress] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
-  const [popupBlocked, setPopupBlocked] = useState(false);
-  const [skipFuture, setSkipFuture] = useState(false);
-  const skipFutureRef = useRef(skipFuture);
-  skipFutureRef.current = skipFuture;
-  const hasProceededRef = useRef(false);
-  const proceedBtnRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (!deal || !targetUrl) return;
-
-    // Si el usuario ya eligió no volver a ver esta pantalla en la sesión
-    try {
-      if (sessionStorage.getItem(REDIRECT_STORAGE_KEY) === 'true') {
-        const win = window.open(targetUrl, '_blank', 'noopener,noreferrer');
-        if (!win) {
-          window.location.assign(targetUrl);
-          return;
-        }
-        onClose();
-        return;
-      }
-    } catch {
-      // sessionStorage no disponible
-    }
-
-    setProgress(0);
-    hasProceededRef.current = false;
-    const duration = 2600; // 2.6 segundos para lectura cómoda y cívica
-    let elapsed = 0;
-    const step = 40;
-
-    const interval = setInterval(() => {
-      if (isPaused || skipFutureRef.current || hasProceededRef.current) return;
-
-      elapsed += step;
-      const pct = Math.min(100, Math.round((elapsed / duration) * 100));
-      setProgress(pct);
-
-      if (elapsed >= duration) {
-        clearInterval(interval);
-        handleProceed(false);
-      }
-    }, step);
-
-    return () => clearInterval(interval);
-  }, [deal, targetUrl, isPaused]);
-
+/**
+ * Antes de salir hacia una tienda se muestra a dónde va la persona y que BlackFridaySV no vende.
+ * Nunca redirige sola: solo se sale con un toque explícito (Google marca como engañosas
+ * las páginas que llevan a otro sitio con cuentas regresivas).
+ */
+export function RedirectTransitionModal({ deal, targetUrl, onClose }: RedirectTransitionModalProps) {
   if (!deal || !targetUrl) return null;
 
-  const handleProceed = (isUserGesture = true) => {
-    if (hasProceededRef.current) return;
-
-    if (skipFutureRef.current) {
-      try {
-        sessionStorage.setItem(REDIRECT_STORAGE_KEY, 'true');
-      } catch {
-        // ignore
-      }
-    }
-
-    const opened = window.open(targetUrl, '_blank', 'noopener,noreferrer');
-    if (opened) {
-      hasProceededRef.current = true;
-      onClose();
-      return;
-    }
-
-    // Si la apertura automática fue bloqueada por el navegador (común en timers asíncronos),
-    // no interrumpimos abruptamente la pestaña actual del usuario. Le pedimos tocar el botón.
-    if (!isUserGesture) {
-      setPopupBlocked(true);
-      proceedBtnRef.current?.focus();
-      return;
-    }
-
-    // Si fue un clic explícito del usuario y aún así se bloqueó (ej. webviews cerradas)
-    hasProceededRef.current = true;
-    window.location.assign(targetUrl);
-  };
-
   const store = storeLabel(deal.store);
+  const host = hostnameOf(targetUrl);
+
+  const proceed = () => {
+    const opened = window.open(targetUrl, '_blank', 'noopener,noreferrer');
+    if (!opened) window.location.assign(targetUrl);
+    onClose();
+  };
 
   return (
     <Dialog onClose={onClose} labelledBy="redirect-modal-title" className="redirect-modal-shell">
-      <div
-        className="redirect-modal-content"
-        onMouseEnter={() => setIsPaused(true)}
-        onMouseLeave={() => setIsPaused(false)}
-      >
-        <button
-          type="button"
-          className="icon-button redirect-close-btn"
-          onClick={onClose}
-          aria-label="Cancelar redirección"
-        >
+      <div className="redirect-modal-content">
+        <button type="button" className="icon-button redirect-close-btn" onClick={onClose} aria-label="Cerrar">
           <X aria-hidden="true" />
         </button>
 
         <div className="redirect-badge">
           <ShieldCheck aria-hidden="true" />
-          <span>Consulta en la tienda</span>
+          <span>Vas a salir de BlackFridaySV</span>
         </div>
 
-        <h2 id="redirect-modal-title">Te estamos redirigiendo a {store}</h2>
+        <h2 id="redirect-modal-title">Esto se compra en {store}, no aquí</h2>
 
         <p className="redirect-product-name">{deal.title}</p>
 
         <div className="redirect-deal-summary">
           <div className="redirect-price-row">
-            <span>Último precio capturado:</span>
+            <span>Último precio que vimos en {store}:</span>
             <strong>{money(deal.currentPrice)}</strong>
           </div>
           {deal.dealScore === 'ganga_historica' && (
@@ -139,61 +63,18 @@ export function RedirectTransitionModal({
           <span className="redirect-verdict">Confirma el precio y la disponibilidad al llegar.</span>
         </div>
 
-        {/* Barra de progreso de redirección */}
-        {!popupBlocked && (
-          <div
-            className="redirect-progress-bar"
-            role="progressbar"
-            aria-valuenow={progress}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-label="Progreso de redirección automática"
-          >
-            <div className="redirect-progress-fill" style={{ width: `${progress}%` }} />
-          </div>
-        )}
-
-        {popupBlocked ? (
-          <div className="redirect-blocked-alert" role="status">
-            <AlertCircle aria-hidden="true" />
-            <span>Tu navegador requiere confirmación directa para abrir enlaces externos:</span>
-          </div>
-        ) : (
-          <p className="redirect-hint">
-            {isPaused || skipFuture
-              ? 'Conteo pausado mientras revisas la información.'
-              : 'Redirigiendo de forma segura a la página oficial de compra…'}
-          </p>
-        )}
+        <p className="redirect-hint">
+          BlackFridaySV no vende, no cobra y nunca te pedirá datos de pago. Se abrirá <strong>{host}</strong> en
+          otra pestaña. Revisa que la dirección sea la de la tienda antes de pagar.
+        </p>
 
         <div className="redirect-footer">
-          <label className="redirect-skip-checkbox">
-            <input
-              type="checkbox"
-              checked={skipFuture}
-              onChange={(e) => {
-                setSkipFuture(e.target.checked);
-                if (e.target.checked) setIsPaused(true);
-              }}
-            />
-            <span>No volver a mostrar en esta sesión</span>
-          </label>
-
           <div className="redirect-footer-actions">
-            <button
-              type="button"
-              className="btn btn-secondary redirect-cancel-btn"
-              onClick={onClose}
-            >
-              Cancelar
+            <button type="button" className="btn btn-secondary redirect-cancel-btn" onClick={onClose}>
+              Quedarme aquí
             </button>
-            <button
-              ref={proceedBtnRef}
-              type="button"
-              className="btn btn-primary redirect-instant-btn"
-              onClick={() => handleProceed(true)}
-            >
-              Ir ya a {store}
+            <button type="button" className="btn btn-primary redirect-instant-btn" onClick={proceed} autoFocus>
+              Abrir {host}
               <ArrowUpRight aria-hidden="true" />
             </button>
           </div>
