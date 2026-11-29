@@ -1,4 +1,4 @@
-const CACHE_NAME = 'blackfridaysv-v2';
+const CACHE_NAME = 'blackfridaysv-v3';
 const STATIC_ASSETS = ['/', '/index.html', '/favicon.svg', '/manifest.webmanifest', '/fonts/dm-sans.ttf'];
 
 self.addEventListener('install', event => {
@@ -18,11 +18,11 @@ self.addEventListener('fetch', event => {
   if (url.pathname.startsWith('/api/')) return;
 
   if (url.pathname === '/data/deals-snapshot.json') {
-    // Always try the current edge snapshot before returning an offline copy.
+    // Always validate against the current edge snapshot before returning an offline copy.
     let update;
     const response = (async () => {
       try {
-        const fresh = await fetch(request, { signal: AbortSignal.timeout(2500) });
+        const fresh = await fetch(request, { cache: 'no-cache', signal: AbortSignal.timeout(5000) });
         if (!fresh.ok) throw new Error('Catalog unavailable');
         const copy = fresh.clone();
         update = caches.open(CACHE_NAME).then(cache => cache.put(request, copy)).catch(() => {});

@@ -603,10 +603,12 @@ input::placeholder {
 }
 .store-strip {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
-  min-height: 76px;
+  gap: 6px 14px;
+  min-height: 64px;
+  padding-block: 8px;
   border-top: 1px solid #3d473c;
 }
 .store-strip > span {
@@ -616,9 +618,10 @@ input::placeholder {
 }
 .store-strip button {
   min-height: 44px;
-  font-size: 17px;
+  font-size: 14px;
   font-weight: 500;
   color: #d0d6c8;
+  white-space: nowrap;
 }
 .store-strip > .store-strip-note {
   padding-left: 16px;
@@ -684,22 +687,25 @@ input::placeholder {
   font-size: 14px;
 }
 .category-nav {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-  gap: 8px;
-  margin-bottom: 36px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 32px;
 }
 .category-nav button {
-  min-height: 64px;
-  padding: 14px 16px;
+  flex: 0 1 auto;
+  min-width: max-content;
+  min-height: 46px;
+  padding: 10px 11px;
   border-radius: 10px;
   border: 1px solid var(--line);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
-  display: flex;
+  white-space: nowrap;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 6px;
   transition:
     background-color 160ms ease,
     border-color 160ms ease;
@@ -710,8 +716,9 @@ input::placeholder {
   border-color: var(--graphite);
 }
 .category-nav button svg {
-  width: 20px;
-  height: 20px;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
 }
 .catalog-layout {
   display: grid;
@@ -2258,9 +2265,10 @@ input::placeholder {
     padding-right: 18px;
   }
   .category-nav button {
-    font-size: 11px;
-    gap: 7px;
-    padding-inline: 8px;
+    font-size: 12.5px;
+    gap: 6px;
+    padding: 10px 12px;
+    min-height: 44px;
   }
   .deals-grid {
     gap: 28px 16px;
@@ -2350,9 +2358,9 @@ input::placeholder {
     font-size: 29px;
   }
   .category-nav button {
-    flex-direction: column;
-    min-height: 80px;
-    gap: 8px;
+    min-height: 44px;
+    padding: 10px 12px;
+    gap: 6px;
   }
   .results-tabs {
     gap: 32px;
@@ -2536,19 +2544,28 @@ input::placeholder {
     font-size: 11px;
   }
   .store-strip {
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     justify-content: flex-start;
-    column-gap: 22px;
-    row-gap: 0;
-    padding-block: 12px;
+    overflow-x: auto;
+    gap: 16px;
+    padding-block: 10px;
+    min-height: 48px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .store-strip::-webkit-scrollbar {
+    display: none;
   }
   .store-strip > span:first-child {
-    width: 100%;
-    font-size: 10px;
-    margin-bottom: 2px;
+    flex: 0 0 auto;
+    font-size: 11px;
+    white-space: nowrap;
   }
   .store-strip button {
-    font-size: 12px;
+    flex: 0 0 auto;
+    font-size: 12.5px;
+    white-space: nowrap;
+    min-height: 44px;
   }
   .catalog {
     padding-top: 32px;
@@ -2579,6 +2596,7 @@ input::placeholder {
   }
   .category-nav {
     display: flex;
+    flex-wrap: nowrap;
     overflow-x: auto;
     gap: 8px;
     margin-inline: -16px;
@@ -2594,9 +2612,9 @@ input::placeholder {
   }
   .category-nav button {
     flex: 0 0 auto;
-    min-height: 72px;
+    min-height: 46px;
     padding: 10px 14px;
-    font-size: 10.5px;
+    font-size: 12.5px;
     scroll-snap-align: start;
     white-space: nowrap;
   }
@@ -4833,13 +4851,36 @@ input::placeholder {
 
 @media (max-width: 1100px) {
   .top-drops-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    display: flex;
+    overflow-x: auto;
+    gap: 10px;
+    padding-bottom: 6px;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
+    -webkit-overflow-scrolling: touch;
+  }
+  .top-drops-grid .top-drops-card {
+    flex: 0 0 250px;
+    scroll-snap-align: start;
   }
 }
 
 @media (max-width: 600px) {
-  .top-drops-grid {
-    grid-template-columns: 1fr;
+  .top-drops-box {
+    padding: 14px;
+  }
+  .top-drops-tabs {
+    width: 100%;
+  }
+  .top-drops-tab {
+    flex: 1 1 0;
+    justify-content: center;
+    padding: 0 10px;
+    font-size: 12.5px;
+  }
+  .top-drops-grid .top-drops-card {
+    flex: 0 0 264px;
   }
 }
 
